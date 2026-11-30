@@ -2,7 +2,7 @@
 # linuxqq.deb, as scripts/fetch-qq.sh prepares. Otherwise QQ_URL is downloaded.
 FROM scratch AS qq-deb
 
-FROM jlesage/baseimage-gui:ubuntu-24.04-v4.14.0
+FROM jlesage/baseimage-gui:ubuntu-24.04-v4.15.1
 
 ARG QQ_URL=https://qqdl.gtimg.cn/qqfile/QQNT/9.9.37/beta/816b3c79/linuxqq_3.2.35-54395_amd64.deb
 ARG QQ_SHA512=c1dc085f2b50702a7c408aa6b89754ea5588c0646cf259fdf5c34a63f9883e0617008d6503469e6ae25e85bd1fd4063b56d8479dcd86529587c21a7f7316e95c
