@@ -4,8 +4,8 @@ FROM scratch AS qq-deb
 
 FROM jlesage/baseimage-gui:ubuntu-24.04-v4.14.0
 
-ARG QQ_URL=https://qqdl.gtimg.cn/qqfile/QQNT/9.9.37/beta/816b3c79/linuxqq_3.2.35-54395_amd64.deb
-ARG QQ_SHA512=c1dc085f2b50702a7c408aa6b89754ea5588c0646cf259fdf5c34a63f9883e0617008d6503469e6ae25e85bd1fd4063b56d8479dcd86529587c21a7f7316e95c
+ARG QQ_URL=https://qqdl.gtimg.cn/qqfile/QQNT/9.9.38/beta/c5991759/linuxqq_3.2.36-55123_amd64.deb
+ARG QQ_SHA512=19c52c9840fc68f4fac0a5ac6e88e636c1310fb03cd5ef5f2fa5982c1d37d7c0d9f82b29d2419400c99e09cee1b6a6c331353040e19fcd0ba76bd6973d8575bb
 
 LABEL org.opencontainers.image.title="qq-linux-web" \
       org.opencontainers.image.description="Official Linux QQ in the browser, with notification forwarding" \
