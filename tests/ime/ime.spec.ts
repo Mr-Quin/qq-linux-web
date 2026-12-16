@@ -52,6 +52,16 @@ test.beforeAll(() => {
 
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus) return;
+  await testInfo.attach("x11-state", {
+    body: inApp("sh", "-c", [
+      `echo xev window ${xevWindow}`,
+      "echo focus $(xdotool getwindowfocus -f)",
+      "xdotool getmouselocation",
+      "xdotool key x; sleep 1",
+      "echo xev presses after xdotool key x: $(grep -c KeyPress /tmp/xev.log)",
+      "ps -o pid,stat,args -u $(id -u) | head -40",
+    ].join("; ")),
+  });
   await testInfo.attach("xev.log", { body: inApp("sh", "-c", "tail -c 20000 /tmp/xev.log || true") });
   await testInfo.attach("container.log", {
     body: execFileSync("docker", ["logs", "--tail", "200", CONTAINER], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }),
