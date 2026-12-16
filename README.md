@@ -105,7 +105,7 @@ docker compose pull && docker compose up -d
 
 ## 常见问题
 
-**怎么输入中文？** 容器里没有输入法，在电脑上打好字，用网页侧边栏的剪贴板粘贴。
+**怎么输入中文？** 直接用电脑或手机自带的输入法打字。拼音显示在最后点击位置的小框里，选好的字会进入 QQ。长段文字也可以用网页侧边栏的剪贴板粘贴。
 
 <img src="docs/images/sidebar.png" alt="网页侧边栏的剪贴板" width="600">
 
@@ -132,6 +132,7 @@ bun run test:e2e
 
 docker build -t qq-linux-web:dev .
 tests/smoke-test.sh qq-linux-web:dev
+tests/ime-test.sh qq-linux-web:dev
 ```
 
 不启动 QQ 也能调设置页：`uv run qq-notify-forward serve --settings /tmp/s.json --chats /tmp/c.json`，然后打开 `http://127.0.0.1:8081/`。
