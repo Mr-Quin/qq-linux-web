@@ -30,17 +30,24 @@ function typed(): string {
   return chars.join("");
 }
 
-function activeWindow(): string {
-  return inApp("sh", "-c", "xdotool getactivewindow getwindowname || true").trim();
+function focusedWindow(): string {
+  return inApp("sh", "-c", "xdotool getwindowfocus getwindowname || true").trim();
 }
+
+let xevWindow = "";
 
 test.beforeAll(() => {
   expect(CONTAINER, "QQ_CONTAINER is not set").not.toBe("");
+  // QQ and hide-when-idle both take the keyboard focus when they like, so
+  // freeze them to keep it on xev.
+  execFileSync("docker", [
+    "exec", CONTAINER, "sh", "-c", "pkill -STOP -x qq; pkill -STOP -f 'services[.]d/hide-when-idle'; true",
+  ]);
   execFileSync("docker", [
     "exec", "-d", "-u", "1000", "-e", "DISPLAY=:0", CONTAINER,
     "sh", "-c", "exec xev -event keyboard -name ime-test > /tmp/xev.log 2>&1",
   ]);
-  inApp("xdotool", "search", "--sync", "--name", "^ime-test$");
+  xevWindow = inApp("xdotool", "search", "--sync", "--name", "^ime-test$").trim().split("\n")[0];
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -58,11 +65,9 @@ test("keys and input method text both reach the desktop", async ({ page }) => {
   await expect(ime).toBeAttached();
   await page.locator("#noVNC_container canvas").first().click();
   await expect(ime).toBeFocused();
-  // Clicking the canvas activates the window under it, and hide-when-idle
-  // raises QQ again on its next two-second check after a viewer connects.
-  await page.waitForTimeout(3000);
-  inApp("xdotool", "search", "--name", "^ime-test$", "windowactivate", "--sync");
-  expect(activeWindow()).toBe("ime-test");
+  inApp("xdotool", "windowactivate", "--sync", xevWindow);
+  inApp("xdotool", "windowfocus", "--sync", xevWindow);
+  expect(focusedWindow()).toBe("ime-test");
 
   await page.keyboard.type("ab");
 
@@ -79,6 +84,6 @@ test("keys and input method text both reach the desktop", async ({ page }) => {
   await page.keyboard.type("c");
 
   await expect
-    .poll(typed, { timeout: 10_000, message: `active window: ${activeWindow()}` })
+    .poll(typed, { timeout: 10_000, message: `focused window: ${focusedWindow()}` })
     .toBe("ab你好，c");
 });
