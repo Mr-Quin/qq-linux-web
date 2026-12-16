@@ -43,6 +43,14 @@ test.beforeAll(() => {
   inApp("xdotool", "search", "--sync", "--name", "^ime-test$");
 });
 
+test.afterEach(async ({}, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  await testInfo.attach("xev.log", { body: inApp("sh", "-c", "tail -c 20000 /tmp/xev.log || true") });
+  await testInfo.attach("container.log", {
+    body: execFileSync("docker", ["logs", "--tail", "200", CONTAINER], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }),
+  });
+});
+
 test("keys and input method text both reach the desktop", async ({ page }) => {
   await page.goto("/");
   const ime = page.locator("#qq-ime-input");
