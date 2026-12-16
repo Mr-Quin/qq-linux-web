@@ -27,6 +27,14 @@ for _ in $(seq 60); do
     sleep 2
 done
 
+# The test freezes QQ so it cannot take the keyboard from xev, which only
+# works once QQ is up and showing its window.
+for _ in $(seq 60); do
+    docker exec -u 1000 -e DISPLAY=:0 "$name" xdotool search --class QQ >/dev/null 2>&1 && break
+    sleep 2
+done
+sleep 5
+
 cd "$here/.."
 QQ_CONTAINER=$name QQ_WEB_URL=https://127.0.0.1:$port \
     bun --bun x playwright test -c tests/ime/playwright.config.ts
