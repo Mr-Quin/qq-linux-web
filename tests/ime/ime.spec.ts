@@ -30,11 +30,17 @@ function typed(): string {
   return chars.join("");
 }
 
+function activeWindow(): string {
+  return inApp("sh", "-c", "xdotool getactivewindow getwindowname || true").trim();
+}
+
 test.beforeAll(() => {
   expect(CONTAINER, "QQ_CONTAINER is not set").not.toBe("");
-  inApp("sh", "-c", "pkill -x xev; xev -event keyboard -name ime-test > /tmp/xev.log 2>&1 &");
-  execFileSync("sleep", ["2"]);
-  inApp("xdotool", "search", "--sync", "--name", "^ime-test$", "windowactivate", "--sync");
+  execFileSync("docker", [
+    "exec", "-d", "-u", "1000", "-e", "DISPLAY=:0", CONTAINER,
+    "sh", "-c", "exec xev -event keyboard -name ime-test > /tmp/xev.log 2>&1",
+  ]);
+  inApp("xdotool", "search", "--sync", "--name", "^ime-test$");
 });
 
 test("keys and input method text both reach the desktop", async ({ page }) => {
@@ -44,8 +50,11 @@ test("keys and input method text both reach the desktop", async ({ page }) => {
   await expect(ime).toBeAttached();
   await page.locator("#noVNC_container canvas").first().click();
   await expect(ime).toBeFocused();
-  // Clicking the canvas activates whatever window is under it.
+  // Clicking the canvas activates the window under it, and hide-when-idle
+  // raises QQ again on its next two-second check after a viewer connects.
+  await page.waitForTimeout(3000);
   inApp("xdotool", "search", "--name", "^ime-test$", "windowactivate", "--sync");
+  expect(activeWindow()).toBe("ime-test");
 
   await page.keyboard.type("ab");
 
@@ -61,5 +70,7 @@ test("keys and input method text both reach the desktop", async ({ page }) => {
 
   await page.keyboard.type("c");
 
-  await expect.poll(typed, { timeout: 10_000 }).toBe("ab你好，c");
+  await expect
+    .poll(typed, { timeout: 10_000, message: `active window: ${activeWindow()}` })
+    .toBe("ab你好，c");
 });
