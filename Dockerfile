@@ -33,6 +33,10 @@ RUN sed -i 's|^\(\s*\)include /var/tmp/nginx/term\[\.\]conf;|&\n\1include /etc/n
         /opt/base/etc/nginx/default_site.conf \
     && grep -q 'include /etc/nginx-qq/notify.conf;' /opt/base/etc/nginx/default_site.conf
 
+RUN sed -i 's|^\(\s*\)import UI from "\./app/ui\.js?v=UNIQUE_VERSION";|&\n\1import "./app/qq-ime.js?v=UNIQUE_VERSION";|' \
+        /opt/noVNC/index.html \
+    && grep -q 'import "./app/qq-ime.js' /opt/noVNC/index.html
+
 # Without WEB_NOTIFICATION nothing accepts QQ's desktop notifications, and the
 # base image only allows it over its own HTTPS.
 ENV SECURE_CONNECTION=1 \

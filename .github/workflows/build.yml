@@ -71,6 +71,18 @@ jobs:
       - name: Smoke test
         run: tests/smoke-test.sh qq-linux-web:test
 
+      - uses: jdx/mise-action@v5
+      - run: bun install --frozen-lockfile
+      - run: bun --bun x playwright install --with-deps chromium
+      - name: Input method test
+        run: tests/ime-test.sh qq-linux-web:test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ime-traces
+          path: test-results/
+          retention-days: 7
+
       - name: Read QQ version
         id: version
         run: echo "qq=$(docker run --rm --entrypoint dpkg-query qq-linux-web:test -W -f='${Version}' linuxqq)" >> "$GITHUB_OUTPUT"
